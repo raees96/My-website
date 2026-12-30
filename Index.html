@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Tasks &amp; Handover System</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #ccfbf1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --na: #475569;
+      --na-bg: #e2e8f0;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --alert: #dc2626;
+      --alert-bg: #fef2f2;
+      --alert-border: #fecaca;
+      --highlight-bg: #fff7ed;
+      --highlight-border: #fb923c;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .clock-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notif-logo-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .notif-logo-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .notif-logo-btn.has-open {
+      background: var(--highlight-bg);
+      border-color: var(--highlight-border);
+      color: #9a3412;
+    }
+
+    .notif-count-badge {
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .notif-count-badge.zero {
+      background: #94a3b8;
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    .beacon-active {
+      animation: pulseBeacon 1.6s infinite;
+      transform-origin: center;
+    }
+
+    .pill {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pill.ok {
+      background: var(--ok-bg);
+      border-color: #86efac;
+      color: var(--ok);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 18px auto 48px;
+      padding: 0 16px;
+    }
+
+    .followup-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, #fff7ed 0%, #fffbeb 100%);
+      border: 1px solid #fdba74;
+      border-left: 5px solid #ea580c;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .followup-banner.visible {
+      display: flex;
+    }
+
+    .followup-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .banner-logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #ea580c;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .followup-banner-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #9a3412;
+    }
+
+    .followup-banner-sub {
+      font-size: 0.83rem;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-badge {
+      background: #ea580c;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: #ffffff;
+      color: #ea580c;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 280px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .task-card.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .task-card.na {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .task-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .task-card.done .task-num {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+
+    .task-card.na .task-num {
+      background: var(--na);
+      border-color: var(--na);
+      color: #fff;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .task-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .status-badge.pending {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .status-badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .status-badge.na {
+      background: var(--na-bg);
+      color: var(--na);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-alert {
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff;
+    }
+
+    .btn-alert:hover:not(:disabled) {
+      background: #c2410c;
+    }
+
+    .btn-ok {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      min-width: 66px;
+    }
+
+    .btn-ok:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-ok.is-done {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .btn-complete {
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff;
+    }
+
+    .btn-complete:hover:not(:disabled) {
+      background: #c2410c;
+    }
+
+    .btn-complete.is-done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .btn-na.is-na {
+      background: var(--na);
+      border-color: var(--na);
+      color: #ffffff;
+    }
+
+    .btn-refresh {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background: #166534;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+
+    .attach-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+    }
+
+    .draft-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .draft-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .draft-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.9rem;
+    }
+
+    .attachments-grid {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .img-attachment {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      max-width: 170px;
+    }
+
+    .img-attachment img {
+      width: 156px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .img-attachment span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-attachment {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .file-attachment a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .file-attachment a:hover {
+      text-decoration: underline;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .entries-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      transition: all 0.15s ease;
+    }
+
+    .entry-item.highlighted-open {
+      background: var(--highlight-bg);
+      border: 1.5px solid var(--highlight-border);
+      border-left: 5px solid #ea580c;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+    }
+
+    .entry-item.completed-entry {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.9;
+    }
+
+    .entry-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .entry-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .tag.open-highlight-badge {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+
+    .tag.done-badge {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .entry-body {
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 640px) {
+      .task-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .task-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="14" height="16" rx="3" stroke="currentColor" stroke-width="2.1" />
+            <path d="M6.8 11.8L9.2 14.2L13.8 9.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="19" cy="6" r="3" fill="#fb923c" stroke="#ffffff" stroke-width="1.6" />
+          </svg>
+        </div>
+        <div>
+          <h1>Daily Tasks &amp; Handover System</h1>
+          <p id="activeCycleLabel">Cycle #1 • No auto-reset (refreshes only after all tasks are settled)</p>
+        </div>
+      </div>
+
+      <div class="clock-bar">
+        <button type="button" class="notif-logo-btn" id="headerNotifBtn" title="View active followups & handovers">
+          <svg id="headerBeaconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v2" />
+            <path d="M5.6 6.6l1.4 1.4" />
+            <path d="M18.4 6.6l-1.4 1.4" />
+            <path d="M12 8a5 5 0 0 0-5 5v4l-2 2h14l-2-2v-4a5 5 0 0 0-5-5z" />
+            <path d="M10 21a2 2 0 0 0 4 0" />
+          </svg>
+          <span>Followups</span>
+          <span class="notif-count-badge zero" id="headerNotifCount">0</span>
+        </button>
+        <span class="pill" id="liveClock">--:--:--</span>
+        <span class="pill" id="dbStatus">Local DB: Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- FOLLOWUP & HANDOVER HIGHLIGHT BANNER -->
+    <div class="followup-banner" id="followupBanner" role="status" aria-live="polite">
+      <div class="followup-banner-left">
+        <div class="banner-logo-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8a5 5 0 0 0-5 5v4l-2 2h14l-2-2v-4a5 5 0 0 0-5-5z" />
+            <path d="M10 21a2 2 0 0 0 4 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="followup-banner-title" id="followupBannerTitle">Pending Followups &amp; Handovers</div>
+          <div class="followup-banner-sub" id="followupBannerSub">Highlighted items stay active until marked Complete.</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-alert btn-sm" id="btnViewFollowupsBanner">
+          View &amp; Complete
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tasks">
+        Main Daily Tasks
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="handover">
+        <span>Followup &amp; Handover</span>
+        <span class="tab-badge" id="tabFollowupBadge" style="display: none;">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: MAIN DAILY TASKS -->
+    <section id="tab-tasks" class="panel active" role="tabpanel">
+      <div class="summary-card">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="completionText">0 of 8 handled</span>
+            <span id="refreshRuleText">Complete or mark N/A Today for all 8 tasks to refresh</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-refresh" id="btnRefreshAfterComplete" disabled>
+            Refresh Next Cycle
+          </button>
+        </div>
+      </div>
+
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <!-- TAB 2: FOLLOWUP & HANDOVER -->
+    <section id="tab-handover" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Write Followup &amp; Handover (Any Language)</h2>
+        <form id="handoverForm">
+          <div class="form-row">
+            <div>
+              <label for="entryType">Type</label>
+              <select id="entryType">
+                <option value="Handover">Handover</option>
+                <option value="Followup">Followup</option>
+                <option value="Handover + Followup">Handover + Followup</option>
+              </select>
+            </div>
+            <div>
+              <label for="entryAuthor">Staff / Shift (Optional)</label>
+              <input type="text" id="entryAuthor" placeholder="e.g. Kasun / Night Shift" />
+            </div>
+          </div>
+          <div>
+            <label for="entryText">Notes (Sinhala, English, Tamil, or mixed)</label>
+            <textarea
+              id="entryText"
+              placeholder="Write handover notes or patient/task followups here in any language...&#10;උදාහරණ: Insurance file 2ක් pending. Lab book update කළා."
+              required
+            ></textarea>
+          </div>
+
+          <div class="attach-box">
+            <label for="attachmentInput" style="margin-bottom: 6px;">Attach Images or Files (Optional — saved to Local DB)</label>
+            <input type="file" id="attachmentInput" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" />
+            <div class="draft-files" id="draftFilesList"></div>
+          </div>
+
+          <div class="toolbar">
+            <button type="submit" class="btn btn-ok">Save to Local DB</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="btnExportJson">Export Backup (JSON)</button>
+              <button type="button" class="btn btn-sm" id="btnImportTrigger">Import Backup</button>
+              <input type="file" id="importFileInput" accept="application/json" hidden />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-top: 0; margin-bottom: 14px;">
+          <h2 style="margin: 0;">Saved Followups &amp; Handovers</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1 1 280px; justify-content: flex-end;">
+            <input
+              type="text"
+              id="searchEntries"
+              placeholder="Search notes or files..."
+              style="max-width: 210px; padding: 7px 10px; font-size: 0.86rem;"
+            />
+            <select id="filterType" style="max-width: 175px; padding: 7px 10px; font-size: 0.86rem;">
+              <option value="ALL">All Types</option>
+              <option value="Handover">Handover Only</option>
+              <option value="Followup">Followup Only</option>
+              <option value="Handover + Followup">Handover + Followup</option>
+            </select>
+          </div>
+        </div>
+        <div class="entries-list" id="entriesList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Completed Cycle History</h2>
+        <div class="entries-list" id="archiveList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MAIN_DAILY_TASKS = [
+      { id: "insurance_update", title: "Insurance Update" },
+      { id: "inward_updates", title: "Inward Updates" },
+      { id: "insurance_doctor_proc_book", title: "Insurance & Doctor Procedure Book Updates" },
+      { id: "local_doctor_proc_book", title: "Local Doctor Procedure Book Update" },
+      { id: "lab_book_update", title: "Lab Book Update" },
+      { id: "call_time_book_update", title: "Call Time Book Update" },
+      { id: "deposit_book_update", title: "Deposit Book Update" },
+      { id: "bhts_update", title: "BHT's Update" }
+    ];
+
+    const STORAGE_KEY_STATE = "daily_task_system_state_v2";
+    const DB_NAME = "DailyTaskHandoverDB";
+    const DB_VERSION = 1;
+
+    let db = null;
+    let taskState = loadTaskState();
+    let allEntriesCache = [];
+    let draftAttachments = [];
+
+    function formatFileSize(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          resolve({
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            size: file.size || 0,
+            isImage: Boolean(file.type && file.type.startsWith("image/")),
+            dataUrl: reader.result
+          });
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderDraftAttachments() {
+      const box = document.getElementById("draftFilesList");
+      box.innerHTML = "";
+      draftAttachments.forEach((att, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "draft-chip";
+        const label = document.createElement("span");
+        label.textContent = `${att.isImage ? "🖼" : "📎"} ${att.name} (${formatFileSize(att.size)})`;
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.title = "Remove attachment";
+        rmBtn.textContent = "×";
+        rmBtn.addEventListener("click", () => {
+          draftAttachments.splice(idx, 1);
+          renderDraftAttachments();
+        });
+        chip.appendChild(label);
+        chip.appendChild(rmBtn);
+        box.appendChild(chip);
+      });
+    }
+
+    function isEntryCompleted(item) {
+      return Boolean(item && item.completed);
+    }
+
+    function isFollowupEntry(item) {
+      return item && (item.type === "Followup" || item.type === "Handover + Followup");
+    }
+
+    function createFreshTasks() {
+      const map = {};
+      for (const t of MAIN_DAILY_TASKS) {
+        map[t.id] = {
+          status: "PENDING",
+          updatedAt: null
+        };
+      }
+      return map;
+    }
+
+    function loadTaskState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.tasks) {
+            const merged = {
+              cycleNumber: Number(parsed.cycleNumber) || 1,
+              tasks: createFreshTasks()
+            };
+            for (const t of MAIN_DAILY_TASKS) {
+              const savedItem = parsed.tasks[t.id];
+              if (savedItem) {
+                let st = savedItem.status;
+                if (!st && typeof savedItem.done === "boolean") {
+                  st = savedItem.done ? "OK" : "PENDING";
+                }
+                if (st !== "OK" && st !== "NA_TODAY") {
+                  st = "PENDING";
+                }
+                merged.tasks[t.id] = {
+                  status: st,
+                  updatedAt: savedItem.updatedAt || savedItem.okTime || null
+                };
+              }
+            }
+            return merged;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load task state:", err);
+      }
+      return {
+        cycleNumber: 1,
+        tasks: createFreshTasks()
+      };
+    }
+
+    function saveTaskState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(taskState));
+      } catch (err) {
+        console.error("Failed to save task state:", err);
+      }
+    }
+
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains("handovers")) {
+            const store = database.createObjectStore("handovers", {
+              keyPath: "id",
+              autoIncrement: true
+            });
+            store.createIndex("createdAt", "createdAt", { unique: false });
+          }
+          if (!database.objectStoreNames.contains("dailyArchives")) {
+            database.createObjectStore("dailyArchives", {
+              keyPath: "id",
+              autoIncrement: true
+            });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbAddHandover(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("handovers", "readwrite");
+        const store = tx.objectStore("handovers");
+        const req = store.add(record);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbUpdateHandover(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("handovers", "readwrite");
+        const store = tx.objectStore("handovers");
+        const req = store.put(record);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAllHandovers() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("handovers", "readonly");
+        const store = tx.objectStore("handovers");
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          rows.sort((a, b) => {
+            const aOpen = !isEntryCompleted(a) ? 1 : 0;
+            const bOpen = !isEntryCompleted(b) ? 1 : 0;
+            if (aOpen !== bOpen) return bOpen - aOpen;
+            return b.createdAt - a.createdAt;
+          });
+          resolve(rows);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteHandover(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("handovers", "readwrite");
+        const store = tx.objectStore("handovers");
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbAddArchive(archiveObj) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("dailyArchives", "readwrite");
+        const store = tx.objectStore("dailyArchives");
+        const req = store.add(archiveObj);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAllArchives() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("dailyArchives", "readonly");
+        const store = tx.objectStore("dailyArchives");
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          rows.sort((a, b) => (b.id || 0) - (a.id || 0));
+          resolve(rows);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `tab-${tabName}`);
+      });
+    }
+
+    function updateNotificationUI() {
+      const openEntries = allEntriesCache.filter((item) => !isEntryCompleted(item));
+      const openFollowups = openEntries.filter(isFollowupEntry);
+      const badgeCount = openEntries.length;
+
+      const headerBtn = document.getElementById("headerNotifBtn");
+      const headerCount = document.getElementById("headerNotifCount");
+      const beaconSvg = document.getElementById("headerBeaconSvg");
+      const tabBadge = document.getElementById("tabFollowupBadge");
+      const banner = document.getElementById("followupBanner");
+      const bannerTitle = document.getElementById("followupBannerTitle");
+      const bannerSub = document.getElementById("followupBannerSub");
+
+      headerCount.textContent = String(badgeCount);
+      headerCount.classList.toggle("zero", badgeCount === 0);
+      headerBtn.classList.toggle("has-open", badgeCount > 0);
+      beaconSvg.classList.toggle("beacon-active", badgeCount > 0);
+
+      if (badgeCount > 0) {
+        tabBadge.style.display = "inline-block";
+        tabBadge.textContent = String(badgeCount);
+      } else {
+        tabBadge.style.display = "none";
+      }
+
+      if (badgeCount > 0) {
+        banner.classList.add("visible");
+        bannerTitle.textContent =
+          `${badgeCount} Highlighted Handover/Followup Item${badgeCount > 1 ? "s" : ""} Not Completed Yet (${openFollowups.length} Followup${openFollowups.length === 1 ? "" : "s"})`;
+        const latest = openEntries[0];
+        const preview = latest.text.length > 90 ? `${latest.text.slice(0, 90)}...` : latest.text;
+        bannerSub.textContent = `Stays highlighted until marked Complete • Latest: "${preview}"`;
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
+    function setTaskStatus(taskId, targetStatus) {
+      const curr = taskState.tasks[taskId] || { status: "PENDING", updatedAt: null };
+      if (curr.status === targetStatus) {
+        curr.status = "PENDING";
+        curr.updatedAt = null;
+        showToast("Set back to PENDING");
+      } else {
+        curr.status = targetStatus;
+        curr.updatedAt = new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        showToast(
+          targetStatus === "OK"
+            ? "Marked OK"
+            : "Marked Not at today (Any to complete)"
+        );
+      }
+      taskState.tasks[taskId] = curr;
+      saveTaskState();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const listEl = document.getElementById("taskList");
+      listEl.innerHTML = "";
+
+      let okCount = 0;
+      let naCount = 0;
+
+      MAIN_DAILY_TASKS.forEach((task, idx) => {
+        const item = taskState.tasks[task.id] || { status: "PENDING", updatedAt: null };
+        const isOk = item.status === "OK";
+        const isNa = item.status === "NA_TODAY";
+        if (isOk) okCount++;
+        if (isNa) naCount++;
+
+        const card = document.createElement("div");
+        card.className = `task-card ${isOk ? "done" : ""} ${isNa ? "na" : ""}`;
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+
+        const num = document.createElement("div");
+        num.className = "task-num";
+        num.textContent = isOk ? "✓" : isNa ? "—" : String(idx + 1);
+
+        const textWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "task-title";
+        title.textContent = task.title;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        if (isOk) {
+          meta.textContent = `Completed (OK) at ${item.updatedAt}`;
+        } else if (isNa) {
+          meta.textContent = `Not at today (Any to complete) • Marked at ${item.updatedAt}`;
+        } else {
+          meta.textContent = "Pending — press OK or Not at today (Any to complete)";
+        }
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(meta);
+        left.appendChild(num);
+        left.appendChild(textWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const badge = document.createElement("span");
+        badge.className = `status-badge ${isOk ? "ok" : isNa ? "na" : "pending"}`;
+        badge.textContent = isOk ? "OK" : isNa ? "NOT AT TODAY" : "PENDING";
+
+        const okBtn = document.createElement("button");
+        okBtn.className = `btn btn-ok ${isOk ? "is-done" : ""}`;
+        okBtn.textContent = isOk ? "OK ✓" : "OK";
+        okBtn.addEventListener("click", () => setTaskStatus(task.id, "OK"));
+
+        const naBtn = document.createElement("button");
+        naBtn.className = `btn btn-na ${isNa ? "is-na" : ""}`;
+        naBtn.textContent = isNa ? "Not at today ✓" : "Not at today (Any to complete)";
+        naBtn.addEventListener("click", () => setTaskStatus(task.id, "NA_TODAY"));
+
+        actions.appendChild(badge);
+        actions.appendChild(okBtn);
+        actions.appendChild(naBtn);
+
+        card.appendChild(left);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+
+      const total = MAIN_DAILY_TASKS.length;
+      const handledCount = okCount + naCount;
+      const allSettled = handledCount === total;
+      const pct = Math.round((handledCount / total) * 100);
+
+      document.getElementById("completionText").textContent =
+        `${handledCount} of ${total} handled (${okCount} OK, ${naCount} Not at today)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const refreshBtn = document.getElementById("btnRefreshAfterComplete");
+      const ruleText = document.getElementById("refreshRuleText");
+
+      refreshBtn.disabled = !allSettled;
+      if (allSettled) {
+        ruleText.textContent = "All tasks handled — ready to refresh for next cycle";
+      } else {
+        ruleText.textContent = "Refresh stays locked until all 8 tasks are OK or Not at today";
+      }
+
+      document.getElementById("activeCycleLabel").textContent =
+        `Cycle #${taskState.cycleNumber} • Refreshes only after all tasks are completed or marked N/A today`;
+    }
+
+    async function refreshAfterCompletion() {
+      const handledCount = MAIN_DAILY_TASKS.filter((t) => {
+        const st = taskState.tasks[t.id]?.status;
+        return st === "OK" || st === "NA_TODAY";
+      }).length;
+
+      if (handledCount !== MAIN_DAILY_TASKS.length) {
+        showToast("Complete or mark all tasks as Not at today first");
+        return;
+      }
+
+      const snapshot = MAIN_DAILY_TASKS.map((t) => ({
+        id: t.id,
+        title: t.title,
+        status: taskState.tasks[t.id]?.status || "PENDING",
+        updatedAt: taskState.tasks[t.id]?.updatedAt || null
+      }));
+
+      if (db) {
+        try {
+          await dbAddArchive({
+            cycleNumber: taskState.cycleNumber,
+            completedAt: new Date().toISOString(),
+            tasks: snapshot
+          });
+        } catch (err) {
+          console.error("Archive failed:", err);
+        }
+      }
+
+      taskState = {
+        cycleNumber: taskState.cycleNumber + 1,
+        tasks: createFreshTasks()
+      };
+      saveTaskState();
+      renderTasks();
+      if (db) {
+        await renderArchives();
+      }
+      showToast(`Refreshed to Cycle #${taskState.cycleNumber}`);
+    }
+
+    async function toggleEntryComplete(item) {
+      if (!db) return;
+      const nextCompleted = !isEntryCompleted(item);
+      const updated = {
+        ...item,
+        completed: nextCompleted,
+        completedAt: nextCompleted
+          ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          : null
+      };
+      await dbUpdateHandover(updated);
+      await renderHandovers();
+      showToast(nextCompleted ? "Marked Complete — highlight removed" : "Marked Not Complete — highlighted");
+    }
+
+    function buildAttachmentsView(attachments) {
+      if (!Array.isArray(attachments) || attachments.length === 0) return null;
+
+      const grid = document.createElement("div");
+      grid.className = "attachments-grid";
+
+      attachments.forEach((att) => {
+        if (!att || !att.dataUrl) return;
+        if (att.isImage) {
+          const box = document.createElement("div");
+          box.className = "img-attachment";
+
+          const img = document.createElement("img");
+          img.src = att.dataUrl;
+          img.alt = att.name || "Attached image";
+          img.title = "Click to view full image";
+          img.addEventListener("click", () => {
+            const win = window.open();
+            if (win) {
+              win.document.write(`<title>${att.name || "Image"}</title><body style="margin:0;background:#0f172a;display:grid;place-items:center;min-height:100vh;"><img src="${att.dataUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;" /></body>`);
+            }
+          });
+
+          const cap = document.createElement("span");
+          cap.textContent = `${att.name} (${formatFileSize(att.size)})`;
+
+          box.appendChild(img);
+          box.appendChild(cap);
+          grid.appendChild(box);
+        } else {
+          const box = document.createElement("div");
+          box.className = "file-attachment";
+
+          const icon = document.createElement("span");
+          icon.textContent = "📎";
+
+          const link = document.createElement("a");
+          link.href = att.dataUrl;
+          link.download = att.name || "attachment";
+          link.textContent = `${att.name} (${formatFileSize(att.size)})`;
+
+          box.appendChild(icon);
+          box.appendChild(link);
+          grid.appendChild(box);
+        }
+      });
+
+      return grid;
+    }
+
+    async function renderHandovers() {
+      if (!db) return;
+      allEntriesCache = await dbGetAllHandovers();
+      updateNotificationUI();
+
+      const query = document.getElementById("searchEntries").value.trim().toLowerCase();
+      const typeFilter = document.getElementById("filterType").value;
+
+      const filtered = allEntriesCache.filter((item) => {
+        const matchesType = typeFilter === "ALL" || item.type === typeFilter;
+        const fileNamesMatch = Array.isArray(item.attachments)
+          && item.attachments.some((a) => a && a.name && a.name.toLowerCase().includes(query));
+        const matchesQuery =
+          !query ||
+          item.text.toLowerCase().includes(query) ||
+          (item.author && item.author.toLowerCase().includes(query)) ||
+          fileNamesMatch;
+        return matchesType && matchesQuery;
+      });
+
+      const container = document.getElementById("entriesList");
+      container.innerHTML = "";
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty">No followup or handover entries found in local DB.</div>`;
+        return;
+      }
+
+      for (const item of filtered) {
+        const done = isEntryCompleted(item);
+
+        const div = document.createElement("div");
+        div.className = `entry-item ${done ? "completed-entry" : "highlighted-open"}`;
+
+        const head = document.createElement("div");
+        head.className = "entry-head";
+
+        const tags = document.createElement("div");
+        tags.className = "entry-tags";
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = item.type;
+        tags.appendChild(tag);
+
+        const stateBadge = document.createElement("span");
+        stateBadge.className = `tag ${done ? "done-badge" : "open-highlight-badge"}`;
+        stateBadge.textContent = done
+          ? `COMPLETED${item.completedAt ? ` (${item.completedAt})` : ""}`
+          : "NOT COMPLETED • HIGHLIGHTED";
+        tags.appendChild(stateBadge);
+
+        if (Array.isArray(item.attachments) && item.attachments.length > 0) {
+          const attBadge = document.createElement("span");
+          attBadge.className = "tag";
+          attBadge.textContent = `${item.attachments.length} Attachment${item.attachments.length > 1 ? "s" : ""}`;
+          tags.appendChild(attBadge);
+        }
+
+        if (item.author) {
+          const authorSpan = document.createElement("strong");
+          authorSpan.style.color = "#334155";
+          authorSpan.textContent = item.author;
+          tags.appendChild(authorSpan);
+        }
+
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = new Date(item.createdAt).toLocaleString();
+
+        const rightMeta = document.createElement("div");
+        rightMeta.style.display = "flex";
+        rightMeta.style.alignItems = "center";
+        rightMeta.style.gap = "8px";
+        rightMeta.style.flexWrap = "wrap";
+        rightMeta.appendChild(timeSpan);
+
+        const completeBtn = document.createElement("button");
+        completeBtn.className = `btn btn-sm btn-complete ${done ? "is-done" : ""}`;
+        completeBtn.textContent = done ? "Completed ✓" : "Complete";
+        completeBtn.title = done
+          ? "Click to mark as Not Complete again"
+          : "Click to mark this handover/followup as Complete";
+        completeBtn.addEventListener("click", () => toggleEntryComplete(item));
+        rightMeta.appendChild(completeBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          await dbDeleteHandover(item.id);
+          await renderHandovers();
+          showToast("Entry deleted");
+        });
+        rightMeta.appendChild(delBtn);
+
+        head.appendChild(tags);
+        head.appendChild(rightMeta);
+
+        const body = document.createElement("div");
+        body.className = "entry-body";
+        body.textContent = item.text;
+
+        div.appendChild(head);
+        div.appendChild(body);
+
+        const attView = buildAttachmentsView(item.attachments);
+        if (attView) {
+          div.appendChild(attView);
+        }
+
+        container.appendChild(div);
+      }
+    }
+
+    async function renderArchives() {
+      if (!db) return;
+      const archives = await dbGetAllArchives();
+      const container = document.getElementById("archiveList");
+      container.innerHTML = "";
+
+      if (archives.length === 0) {
+        container.innerHTML = `<div class="empty">No completed cycles archived yet.</div>`;
+        return;
+      }
+
+      for (const arch of archives) {
+        const div = document.createElement("div");
+        div.className = "entry-item";
+
+        const head = document.createElement("div");
+        head.className = "entry-head";
+        head.innerHTML = `
+          <div class="entry-tags">
+            <span class="tag">Cycle #${arch.cycleNumber}</span>
+            <strong>Completed &amp; Refreshed</strong>
+          </div>
+          <span>${new Date(arch.completedAt).toLocaleString()}</span>
+        `;
+
+        const summaryLine = document.createElement("div");
+        summaryLine.className = "entry-body";
+        summaryLine.style.fontSize = "0.86rem";
+        summaryLine.style.color = "#475569";
+        summaryLine.textContent = (arch.tasks || [])
+          .map((t) => {
+            const label = t.status === "OK" ? "OK" : t.status === "NA_TODAY" ? "Not at today" : "PENDING";
+            return `${t.title}: ${label}`;
+          })
+          .join(" • ");
+
+        div.appendChild(head);
+        div.appendChild(summaryLine);
+        container.appendChild(div);
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("headerNotifBtn").addEventListener("click", () => {
+      switchTab("handover");
+      renderHandovers();
+    });
+
+    document.getElementById("btnViewFollowupsBanner").addEventListener("click", () => {
+      switchTab("handover");
+      renderHandovers();
+    });
+
+    document.getElementById("btnRefreshAfterComplete").addEventListener("click", refreshAfterCompletion);
+
+    document.getElementById("attachmentInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        if (file.size > 15 * 1024 * 1024) {
+          showToast(`Skipped ${file.name} (larger than 15 MB)`);
+          continue;
+        }
+        try {
+          const parsed = await readFileAsDataUrl(file);
+          draftAttachments.push(parsed);
+        } catch (err) {
+          console.error("Failed to read attachment:", err);
+          showToast(`Could not read ${file.name}`);
+        }
+      }
+
+      renderDraftAttachments();
+      e.target.value = "";
+    });
+
+    document.getElementById("handoverForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db) return;
+
+      const type = document.getElementById("entryType").value;
+      const author = document.getElementById("entryAuthor").value.trim();
+      const text = document.getElementById("entryText").value.trim();
+      if (!text) return;
+
+      try {
+        await dbAddHandover({
+          type,
+          author,
+          text,
+          attachments: [...draftAttachments],
+          completed: false,
+          completedAt: null,
+          createdAt: Date.now()
+        });
+
+        document.getElementById("entryText").value = "";
+        draftAttachments = [];
+        renderDraftAttachments();
+        await renderHandovers();
+        showToast("Saved with attachments & highlighted until Complete");
+      } catch (err) {
+        console.error("Save failed:", err);
+        showToast("Could not save to local DB (file size may be too large)");
+      }
+    });
+
+    document.getElementById("searchEntries").addEventListener("input", renderHandovers);
+    document.getElementById("filterType").addEventListener("change", renderHandovers);
+
+    document.getElementById("btnExportJson").addEventListener("click", async () => {
+      if (!db) return;
+      const handovers = await dbGetAllHandovers();
+      const archives = await dbGetAllArchives();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        currentTaskState: taskState,
+        handovers,
+        archives
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `daily-handover-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported");
+    });
+
+    document.getElementById("btnImportTrigger").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !db) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data.handovers)) {
+          for (const h of data.handovers) {
+            const copy = { ...h };
+            delete copy.id;
+            await dbAddHandover(copy);
+          }
+        }
+        if (Array.isArray(data.archives)) {
+          for (const a of data.archives) {
+            const copy = { ...a };
+            delete copy.id;
+            await dbAddArchive(copy);
+          }
+        }
+        await renderHandovers();
+        await renderArchives();
+        showToast("Backup imported into local DB");
+      } catch (err) {
+        showToast("Invalid backup file");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    (async function init() {
+      renderTasks();
+      const updateClock = () => {
+        document.getElementById("liveClock").textContent =
+          new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      try {
+        db = await openLocalDB();
+        document.getElementById("dbStatus").textContent = "Local DB: IndexedDB Ready";
+        document.getElementById("dbStatus").classList.add("ok");
+        await renderHandovers();
+        await renderArchives();
+      } catch (err) {
+        document.getElementById("dbStatus").textContent = "Local DB: Unavailable";
+        console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>
